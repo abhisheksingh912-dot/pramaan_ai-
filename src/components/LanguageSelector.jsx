@@ -47,7 +47,7 @@ export default function LanguageSelector({ currentLang, onSelectLanguage, compac
         <div className="absolute right-0 mt-2 w-64 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl p-2 z-50 text-xs space-y-2 animate-in fade-in">
           <div className="text-[10px] font-bold text-amber-400 uppercase font-mono px-2 pt-1 flex items-center justify-between">
             <span>22 Scheduled Indian Languages</span>
-            <span className="text-slate-500">SIH26107</span>
+            <span className="text-slate-500">Pramaan AI</span>
           </div>
 
           {/* Search Box */}
