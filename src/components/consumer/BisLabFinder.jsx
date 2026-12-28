@@ -178,12 +178,14 @@ export default function BisLabFinder({ currentLang = 'en-IN' }) {
               <span className="text-[11px] font-mono text-[#607087]">
                 {t('common.distance', currentLang)} <strong className="text-[#1565C0]">{selectedLab.distanceKm} {t('common.km', currentLang)}</strong> {t('common.from', currentLang)} {userLocation.city}
               </span>
-              <button
-                onClick={() => alert(`Opening maps navigation for ${selectedLab.name}...`)}
-                className="text-xs bg-[#0B2345] hover:bg-[#1565C0] text-white px-3.5 py-1.5 rounded-lg border border-[#0B2345] transition-all flex items-center gap-1 font-mono cursor-pointer"
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${selectedLab.lat},${selectedLab.lng}`}
+                target="_blank"
+                rel="noreferrer"
+                className="text-xs bg-[#0B1F3A] hover:bg-orange-600 text-white px-3.5 py-1.5 rounded-lg transition-all flex items-center gap-1.5 font-mono cursor-pointer"
               >
                 <ExternalLink className="w-3.5 h-3.5" /> {t('common.navigateOnMaps', currentLang)}
-              </button>
+              </a>
             </div>
           </div>
         )}

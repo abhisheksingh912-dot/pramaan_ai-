@@ -272,18 +272,21 @@ export default function AuthenticationModal({
             </div>
           </div>
 
-          {/* Right Controls: Close Button */}
+          {/* Right Controls: Close Button (shown only once authenticated) */}
           <div className="flex items-center space-x-2 sm:space-x-3">
-            <button
-              onClick={onClose}
-              className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors cursor-pointer"
-              title="Close"
-            >
-              <X className="w-5 h-5" />
-            </button>
+            {isUserAuthenticated && (
+              <button
+                onClick={onClose}
+                className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors cursor-pointer"
+                title="Close"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            )}
           </div>
 
         </div>
+        <div className="tricolor-top-bar relative z-10" />
 
         {/* Modal Main Content */}
         <div className="relative z-10 p-5 sm:p-8">
@@ -346,7 +349,7 @@ export default function AuthenticationModal({
                     <span>Select Portal Language:</span>
                   </div>
                   <span className="text-xs font-mono font-semibold text-slate-500">
-                    IN {selectedLangObj.native} ({selectedLangObj.name.split(' ')[0]})
+                    {selectedLangObj.flag} {selectedLangObj.native}
                   </span>
                 </div>
 
@@ -360,7 +363,7 @@ export default function AuthenticationModal({
                   >
                     {ALL_INDIAN_LANGUAGES.map((l) => (
                       <option key={l.code} value={l.code}>
-                        IN  {l.native} ({l.name.split(' ')[0]}) ({l.native})
+                        {l.flag} {l.name}
                       </option>
                     ))}
                   </select>

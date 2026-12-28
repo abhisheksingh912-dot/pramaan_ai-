@@ -5,11 +5,24 @@ import LatestUpdatesCard from './LatestUpdatesCard';
 import PopularCategoriesCard from './PopularCategoriesCard';
 import QuickActionsCard from './QuickActionsCard';
 
-export default function HomePage({ currentLang, onNavigate, onSelectRole, userProfile }) {
+export default function HomePage({
+  currentLang,
+  onNavigate,
+  onQuickVerify,
+  onSelectCategory,
+  onOpenAssistant,
+  onSelectRole,
+  userProfile
+}) {
   return (
-    <div className="space-y-10 animate-in fade-in duration-300">
-      {/* 1. HERO SECTION & LIVE STATISTICS */}
-      <HeroSection currentLang={currentLang} onNavigate={onNavigate} />
+    <div className="space-y-10 animate-fadeIn">
+      {/* 1. ROYAL NAVY HERO SECTION, QUICK VERIFY & LIVE STATISTICS */}
+      <HeroSection
+        currentLang={currentLang}
+        onNavigate={onNavigate}
+        onQuickVerify={onQuickVerify}
+        onOpenAssistant={onOpenAssistant}
+      />
 
       {/* 2. FOR CONSUMERS & FOR INDUSTRY GATEWAY CARDS */}
       <ConsumerIndustryCards
@@ -22,7 +35,11 @@ export default function HomePage({ currentLang, onNavigate, onSelectRole, userPr
       {/* 3. QUICK ACTIONS & LATEST UPDATES */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-4">
-          <QuickActionsCard onNavigate={onNavigate} currentLang={currentLang} />
+          <QuickActionsCard
+            onNavigate={onNavigate}
+            currentLang={currentLang}
+            userProfile={userProfile}
+          />
         </div>
         <div className="lg:col-span-8">
           <LatestUpdatesCard onNavigate={onNavigate} currentLang={currentLang} />
@@ -33,9 +50,7 @@ export default function HomePage({ currentLang, onNavigate, onSelectRole, userPr
       <PopularCategoriesCard
         currentLang={currentLang}
         onNavigate={onNavigate}
-        onSelectCategory={(catName) => {
-          onNavigate('/standards');
-        }}
+        onSelectCategory={onSelectCategory}
       />
     </div>
   );

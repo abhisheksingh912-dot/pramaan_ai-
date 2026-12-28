@@ -407,7 +407,7 @@ export default function WebsiteAIAssistant({ isOpen, onClose, onNavigateTab }) {
 
         {activeTab === 'guide' && (
           <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-3 text-xs">
-            <h4 className="font-bold text-blue-400 font-heading">BISNEXA Website Sitemap & Guide</h4>
+            <h4 className="font-bold text-blue-400 font-heading">Pramaan AI Website Sitemap & Guide</h4>
             <div className="space-y-2 text-slate-300">
               <p><strong className="text-white">Home:</strong> Quality highlights, statistics, and quick shortcuts.</p>
               <p><strong className="text-white">About BIS:</strong> BIS Act 2016 statutory mandate, core pillars, and regional offices.</p>
@@ -427,7 +427,7 @@ export default function WebsiteAIAssistant({ isOpen, onClose, onNavigateTab }) {
                 <span className="text-slate-400">A: Click 'Verify a Product' or 'Scan a mark' and enter the 6-character HUID code.</span>
               </div>
               <div>
-                <span className="font-bold text-white block">Q: Can BISNEXA generate barcodes?</span>
+                <span className="font-bold text-white block">Q: Can Pramaan AI generate barcodes?</span>
                 <span className="text-slate-400">A: Barcode generation is not available in the current visible interface.</span>
               </div>
             </div>

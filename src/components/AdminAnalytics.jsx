@@ -7,8 +7,21 @@ import { t } from '../i18n/translations';
 
 export default function AdminAnalytics({ currentLang = 'en-IN' }) {
   const [timeRange, setTimeRange] = useState('30d');
-  const [selectedCategory, setSelectedCategory] = useState('ALL');
+  const [selectedStateNode, setSelectedStateNode] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
+
+  const handleExportReport = () => {
+    const header = ['State/UT', 'Monthly Query Volume', 'Top Category', 'Active CM/L Licenses', 'Risk Level'];
+    const rows = stateData.map((r) => [r.state, r.queries, `"${r.topCategory}"`, r.cmlActive, r.riskLevel]);
+    const csv = [header.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Pramaan_AI_Telemetry_${timeRange}_${Date.now()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   // Top Metrics
   const metrics = [
@@ -138,7 +151,10 @@ export default function AdminAnalytics({ currentLang = 'en-IN' }) {
               <option value="1y">Year 2026</option>
             </select>
 
-            <button className="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-4 py-2 rounded-xl transition-all shadow-sm flex items-center space-x-1.5 cursor-pointer">
+            <button
+              onClick={handleExportReport}
+              className="bg-[#0B1F3A] hover:bg-orange-600 text-white font-bold text-xs px-4 py-2 rounded-xl transition-all shadow-sm flex items-center space-x-1.5 cursor-pointer"
+            >
               <Download className="w-3.5 h-3.5 text-orange-400" />
               <span>{t('chartboard.exportPdf', currentLang)}</span>
             </button>
@@ -200,17 +216,24 @@ export default function AdminAnalytics({ currentLang = 'en-IN' }) {
                     <div className="text-orange-400">Flagged: {d.flagged}</div>
                   </div>
 
-                  <div className="w-full max-w-[28px] bg-slate-100 rounded-t-lg overflow-hidden flex flex-col justify-end h-full">
-                    {/* Flagged portion */}
-                    <div
-                      style={{ height: `${(d.flagged / d.queries) * heightPct * 4}%` }}
-                      className="bg-orange-500 w-full transition-all group-hover:bg-orange-600"
-                    ></div>
-                    {/* Verified portion */}
-                    <div
-                      style={{ height: `${heightPct}%` }}
-                      className="bg-blue-900 w-full transition-all group-hover:bg-blue-800"
-                    ></div>
+                  <div className="w-full max-w-[30px] bg-slate-100 rounded-t-lg overflow-hidden flex flex-col justify-end h-full">
+                    {/* Verified + Flagged stacked cleanly within 100% */}
+                    {(() => {
+                      const flaggedHeight = Math.min(20, (d.flagged / maxQueryVal) * 100 * 6);
+                      const verifiedHeight = Math.max(8, heightPct - flaggedHeight);
+                      return (
+                        <>
+                          <div
+                            style={{ height: `${flaggedHeight}%` }}
+                            className="bg-orange-500 w-full transition-all group-hover:bg-orange-600"
+                          ></div>
+                          <div
+                            style={{ height: `${verifiedHeight}%` }}
+                            className="bg-[#0B1F3A] w-full transition-all group-hover:bg-blue-700"
+                          ></div>
+                        </>
+                      );
+                    })()}
                   </div>
 
                   <span className="text-[11px] font-mono text-slate-600 mt-2 font-bold">{d.month}</span>
@@ -319,7 +342,10 @@ export default function AdminAnalytics({ currentLang = 'en-IN' }) {
                     </span>
                   </td>
                   <td className="p-3 text-right">
-                    <button className="text-[11px] bg-slate-900 hover:bg-slate-800 text-white font-bold px-3 py-1 rounded-lg transition-colors cursor-pointer">
+                    <button
+                      onClick={() => setSelectedStateNode(row)}
+                      className="text-[11px] bg-[#0B1F3A] hover:bg-orange-600 text-white font-bold px-3 py-1 rounded-lg transition-colors cursor-pointer"
+                    >
                       {t('chartboard.inspectNode', currentLang)}
                     </button>
                   </td>
@@ -368,6 +394,55 @@ export default function AdminAnalytics({ currentLang = 'en-IN' }) {
           ))}
         </div>
       </div>
+
+      {/* State Node Inspection Modal */}
+      {selectedStateNode && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn"
+          onClick={() => setSelectedStateNode(null)}
+        >
+          <div
+            className="bg-white border border-slate-200 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4 animate-modal-in"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <span className="text-[10px] font-mono font-bold text-orange-600 uppercase">Regional Node Telemetry</span>
+                <h4 className="text-lg font-black text-[#0B1F3A] font-heading">{selectedStateNode.state}</h4>
+              </div>
+              <span className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-bold ${
+                selectedStateNode.riskLevel === 'High'
+                  ? 'bg-red-100 text-red-800'
+                  : selectedStateNode.riskLevel === 'Medium'
+                  ? 'bg-amber-100 text-amber-800'
+                  : 'bg-emerald-100 text-emerald-800'
+              }`}>
+                {selectedStateNode.riskLevel} Risk
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-3 text-xs font-mono">
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <span className="text-[10px] text-slate-500 block">Monthly Queries</span>
+                <span className="text-base font-black text-[#0B1F3A]">{selectedStateNode.queries.toLocaleString()}</span>
+              </div>
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <span className="text-[10px] text-slate-500 block">Active CM/L</span>
+                <span className="text-base font-black text-blue-700">{selectedStateNode.cmlActive.toLocaleString()}</span>
+              </div>
+            </div>
+            <div className="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs">
+              <span className="text-[10px] font-mono font-bold text-blue-700 uppercase block">Top Verified Category</span>
+              <span className="font-bold text-[#0B1F3A]">{selectedStateNode.topCategory}</span>
+            </div>
+            <button
+              onClick={() => setSelectedStateNode(null)}
+              className="w-full bg-[#0B1F3A] hover:bg-orange-600 text-white font-bold py-2.5 rounded-xl text-xs cursor-pointer transition-colors"
+            >
+              Close Node Summary
+            </button>
+          </div>
+        </div>
+      )}
 
     </div>
   );

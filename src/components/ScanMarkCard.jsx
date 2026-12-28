@@ -3,7 +3,8 @@ import { Search, Scan, CheckCircle2, XCircle, AlertTriangle, ShieldCheck, Refres
 import { bisApiService } from '../services/apiService';
 import { t } from '../i18n/translations';
 
-export default function ScanMarkCard({ onSearchResult, onOpenVoiceAgent, currentLang = 'en-IN' }) {
+export default function ScanMarkCard({ onSearchResult, onOpenScanAgent, onOpenVoiceAgent, seedQuery, currentLang = 'en-IN' }) {
+  const triggerScanAgent = onOpenScanAgent || onOpenVoiceAgent;
   const [activeTab, setActiveTab] = useState('ENTER_DETAILS'); // 'SCAN_IMAGE', 'ENTER_DETAILS', 'QR_CODE', 'BARCODE'
   const [query, setQuery] = useState('');
   const [isVerifying, setIsVerifying] = useState(false);
@@ -154,6 +155,16 @@ export default function ScanMarkCard({ onSearchResult, onOpenVoiceAgent, current
     }, 600);
   };
 
+  // Auto-run verification when navigated from Home Quick Verify or Recent Scan History
+  useEffect(() => {
+    if (seedQuery && seedQuery.text) {
+      setActiveTab('ENTER_DETAILS');
+      setQuery(seedQuery.text);
+      handleSearch(seedQuery.text);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seedQuery?.nonce, seedQuery?.text]);
+
   // Close camera if user changes tabs
   useEffect(() => {
     stopCamera();
@@ -190,6 +201,15 @@ export default function ScanMarkCard({ onSearchResult, onOpenVoiceAgent, current
         </div>
 
         <div className="flex items-center space-x-2">
+          {triggerScanAgent && (
+            <button
+              onClick={triggerScanAgent}
+              className="text-xs font-mono font-bold text-white bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 px-3 py-1.5 rounded-xl shadow-sm transition-all flex items-center gap-1.5 cursor-pointer"
+            >
+              <Mic className="w-3.5 h-3.5" />
+              <span>{t('scan.voiceAgent', currentLang) || 'Scan AI'}</span>
+            </button>
+          )}
           <button
             onClick={() => setShowHelpModal(true)}
             className="text-xs font-mono font-bold text-orange-600 hover:text-orange-700 bg-orange-50 hover:bg-orange-100 px-3 py-1.5 rounded-xl border border-orange-200 transition-colors flex items-center gap-1.5 cursor-pointer"
@@ -255,6 +275,28 @@ export default function ScanMarkCard({ onSearchResult, onOpenVoiceAgent, current
           <p className="text-[11px] text-slate-500 font-medium">
             {t('scan.subtext', currentLang)}
           </p>
+
+          {/* Quick Sample Codes */}
+          <div className="flex flex-wrap items-center gap-1.5 pt-1">
+            <span className="text-[10px] font-mono font-bold text-slate-400 uppercase mr-1">Try sample:</span>
+            {['IS 14544', 'CM/L-8765432', 'CM/L-1234567', 'HUID-XY8921', 'R-41009823', 'CM/L-9999999'].map((sample) => (
+              <button
+                key={sample}
+                type="button"
+                onClick={() => {
+                  setQuery(sample);
+                  handleSearch(sample);
+                }}
+                className={`text-[10px] font-mono font-bold px-2.5 py-1 rounded-full border transition-all cursor-pointer ${
+                  sample === 'CM/L-9999999'
+                    ? 'bg-red-50 hover:bg-red-100 text-red-700 border-red-200'
+                    : 'bg-slate-50 hover:bg-orange-50 text-slate-700 hover:text-orange-700 border-slate-200 hover:border-orange-300'
+                }`}
+              >
+                {sample}{sample === 'CM/L-9999999' ? ' (Expired)' : ''}
+              </button>
+            ))}
+          </div>
         </div>
       )}
 
@@ -344,7 +386,7 @@ export default function ScanMarkCard({ onSearchResult, onOpenVoiceAgent, current
                     <div className="absolute -bottom-1 -right-1 w-5 h-5 border-b-4 border-r-4 border-orange-400 rounded-br-lg" />
                     
                     {/* Animated Scanning Laser Line */}
-                    <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-0.5 bg-gradient-to-r from-transparent via-red-500 to-transparent shadow-[0_0_12px_#ef4444] animate-pulse" />
+                    <div className="absolute inset-x-2 h-0.5 bg-gradient-to-r from-transparent via-red-500 to-transparent shadow-[0_0_12px_#ef4444] animate-scan-laser" />
                   </div>
                 </div>
 
@@ -440,7 +482,7 @@ export default function ScanMarkCard({ onSearchResult, onOpenVoiceAgent, current
                     <div className="absolute -bottom-1 -right-1 w-5 h-5 border-b-4 border-r-4 border-blue-400 rounded-br-lg" />
                     
                     {/* Animated Scanning Laser Line */}
-                    <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-0.5 bg-gradient-to-r from-transparent via-red-500 to-transparent shadow-[0_0_12px_#ef4444] animate-pulse" />
+                    <div className="absolute inset-x-2 h-0.5 bg-gradient-to-r from-transparent via-red-500 to-transparent shadow-[0_0_12px_#ef4444] animate-scan-laser" />
                   </div>
                 </div>
 

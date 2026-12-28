@@ -1,14 +1,55 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { BookOpen, Search, Filter, ShieldCheck, CheckCircle2, Sparkles, Download, X, Globe2 } from 'lucide-react';
 import { INDIAN_STANDARDS } from '../data/bisDatabase';
 import { t } from '../i18n/translations';
 
-export default function StandardsExplorer({ currentLang = 'en-IN' }) {
+export default function StandardsExplorer({ currentLang = 'en-IN', initialCategory = 'ALL', onCategoryChange }) {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedStandard, setSelectedStandard] = useState(INDIAN_STANDARDS[0]);
-  const [selectedCategory, setSelectedCategory] = useState('ALL');
+  const [selectedCategory, setSelectedCategory] = useState(initialCategory || 'ALL');
   const [showAiModal, setShowAiModal] = useState(false);
   const [explainLang, setExplainLang] = useState('en'); // 'en' or 'hi'
+
+  useEffect(() => {
+    if (initialCategory) {
+      setSelectedCategory(initialCategory);
+    }
+  }, [initialCategory]);
+
+  const handleCategorySelect = (cat) => {
+    setSelectedCategory(cat);
+    if (onCategoryChange) onCategoryChange(cat);
+  };
+
+  const handleDownloadSummary = (std) => {
+    const content = [
+      `PRAMAAN AI — INDIAN STANDARD SUMMARY`,
+      `====================================`,
+      `IS Code: ${std.isCode}`,
+      `Title: ${std.title}`,
+      `Category: ${std.category}`,
+      `Ministry: ${std.ministry}`,
+      `Mandate Status: ${std.mandateStatus}`,
+      ``,
+      `Description:`,
+      std.description,
+      ``,
+      `Key Clauses:`,
+      ...std.keyClauses.map((c) => `- ${c.clause}: ${c.title} — ${c.detail}`),
+      ``,
+      `Testing Methods: ${(std.testingMethods || []).join(', ')}`,
+      `Consumer Tip: ${std.consumerTip}`,
+      ``,
+      `Source: Pramaan AI / Bureau of Indian Standards`
+    ].join('\n');
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${std.isCode.replace(/[^a-zA-Z0-9]+/g, '_')}_Summary.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const categories = ['ALL', 'Food & Beverages', 'Electronics & IT', 'Hallmarking & Precious Metals', 'Consumer Toys & Child Safety', 'Automotive Safety', 'Civil Engineering & Construction'];
 
@@ -64,7 +105,7 @@ export default function StandardsExplorer({ currentLang = 'en-IN' }) {
         <div className="relative">
           <select
             value={selectedCategory}
-            onChange={(e) => setSelectedCategory(e.target.value)}
+            onChange={(e) => handleCategorySelect(e.target.value)}
             className="w-full bg-[#F7FAFD] border border-[#D4DEE9] rounded-xl px-3 py-2.5 text-xs text-[#0B2345] focus:outline-none focus:border-[#1565C0] cursor-pointer"
           >
             {categories.map((cat) => (
@@ -168,7 +209,7 @@ export default function StandardsExplorer({ currentLang = 'en-IN' }) {
               Source: Pramaan AI Official Gazette
             </span>
             <button
-              onClick={() => alert(`Downloading specification summary for ${selectedStandard.isCode}...`)}
+              onClick={() => handleDownloadSummary(selectedStandard)}
               className="text-xs bg-[#0B2345] hover:bg-[#1565C0] text-white px-3 py-1.5 rounded-lg border border-[#0B2345] transition-all flex items-center gap-1.5 font-mono cursor-pointer"
             >
               <Download className="w-3.5 h-3.5 text-[#FF9933]" /> {t('standards.downloadPdf', currentLang)}

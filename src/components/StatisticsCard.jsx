@@ -2,30 +2,39 @@ import React from 'react';
 import { BookOpen, Building2, FlaskConical, CheckCircle2 } from 'lucide-react';
 import { t } from '../i18n/translations';
 
-export default function StatisticsCard({ currentLang }) {
+export default function StatisticsCard({ currentLang, embedded = false }) {
   const stats = [
-    { label: t('stats.standards', currentLang), value: '21,000+', icon: BookOpen, accent: 'text-orange-500' },
-    { label: t('stats.manufacturers', currentLang), value: '5,000+', icon: Building2, accent: 'text-blue-500' },
-    { label: t('stats.labs', currentLang), value: '45+', icon: FlaskConical, accent: 'text-purple-500' },
-    { label: t('stats.verified', currentLang), value: '10M+', icon: CheckCircle2, accent: 'text-emerald-500' },
+    { label: t('stats.standards', currentLang), value: '21,000+', icon: BookOpen, accent: 'text-orange-400', bg: 'bg-orange-500/15 border-orange-400/25' },
+    { label: t('stats.manufacturers', currentLang), value: '5,000+', icon: Building2, accent: 'text-sky-400', bg: 'bg-sky-500/15 border-sky-400/25' },
+    { label: t('stats.labs', currentLang), value: '45+', icon: FlaskConical, accent: 'text-violet-400', bg: 'bg-violet-500/15 border-violet-400/25' },
+    { label: t('stats.verified', currentLang), value: '10M+', icon: CheckCircle2, accent: 'text-emerald-400', bg: 'bg-emerald-500/15 border-emerald-400/25' },
   ];
 
+  const containerClass = embedded
+    ? 'w-full'
+    : 'bg-[#0B1F3A] border border-slate-800 text-white rounded-3xl p-6 sm:p-8 shadow-xl max-w-6xl mx-auto';
+
   return (
-    <div className="bg-slate-900 border border-slate-800 text-white rounded-3xl p-6 sm:p-8 shadow-xl max-w-6xl mx-auto">
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-6 divide-y md:divide-y-0 md:divide-x divide-slate-800">
+    <div className={containerClass}>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
         {stats.map((stat, idx) => {
           const Icon = stat.icon;
           return (
-            <div key={idx} className={`space-y-2 text-center ${idx > 0 ? 'pt-4 md:pt-0 md:pl-6' : ''}`}>
-              <div className="flex items-center justify-center space-x-2">
+            <div
+              key={idx}
+              className="rounded-2xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/10 p-4 flex items-center gap-3.5 transition-all"
+            >
+              <div className={`w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 ${stat.bg}`}>
                 <Icon className={`w-5 h-5 ${stat.accent}`} />
-                <span className="text-2xl sm:text-3xl font-extrabold font-mono tracking-tight text-white">
-                  {stat.value}
-                </span>
               </div>
-              <p className="text-xs text-slate-400 font-medium font-heading">
-                {stat.label}
-              </p>
+              <div className="text-left min-w-0">
+                <div className="text-xl sm:text-2xl font-extrabold font-mono tracking-tight text-white leading-none">
+                  {stat.value}
+                </div>
+                <p className="text-[11px] text-slate-300 font-medium font-heading mt-1 leading-tight">
+                  {stat.label}
+                </p>
+              </div>
             </div>
           );
         })}
